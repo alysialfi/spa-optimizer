@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+<defs><radialGradient id="g202" cx="50%" cy="35%" r="75%">
+<stop offset="0%" stop-color="#cfe3df" stop-opacity="0.9"/><stop offset="100%" stop-color="#10181f"/></radialGradient></defs>
+<rect width="640" height="640" fill="url(#g202)"/>
+<circle cx="320.0" cy="268.8" r="260" fill="none" stroke="#1c2b29" stroke-opacity="0.15" stroke-width="2"/>
+<circle cx="320.0" cy="268.8" r="205" fill="none" stroke="#1c2b29" stroke-opacity="0.22999999999999998" stroke-width="2"/>
+<circle cx="320.0" cy="268.8" r="150" fill="none" stroke="#1c2b29" stroke-opacity="0.31" stroke-width="2"/>
+<ellipse cx="320.0" cy="294.40000000000003" rx="120" ry="145" fill="#3f6360" opacity="0.9"/>
+<path d="M 130.0,640 C 130.0,499.20000000000005 210.0,448.0 320.0,448.0 C 430.0,448.0 510.0,499.20000000000005 510.0,640 Z" fill="#1c2b29" opacity="0.95"/>
+<circle cx="488.9" cy="412.7" r="1.8" fill="#cfe3df" opacity="0.14"/>
+<circle cx="433.1" cy="620.3" r="1.9" fill="#cfe3df" opacity="0.27"/>
+<circle cx="23.1" cy="337.8" r="1.4" fill="#cfe3df" opacity="0.20"/>
+<circle cx="391.2" cy="547.8" r="2.0" fill="#cfe3df" opacity="0.27"/>
+<circle cx="209.1" cy="82.2" r="1.9" fill="#cfe3df" opacity="0.24"/>
+<circle cx="453.1" cy="23.5" r="1.5" fill="#cfe3df" opacity="0.15"/>
+<circle cx="301.8" cy="551.5" r="1.5" fill="#cfe3df" opacity="0.11"/>
+<circle cx="574.7" cy="556.3" r="2.5" fill="#cfe3df" opacity="0.11"/>
+<circle cx="166.9" cy="113.1" r="2.8" fill="#cfe3df" opacity="0.12"/>
+<circle cx="81.6" cy="141.2" r="2.6" fill="#cfe3df" opacity="0.14"/>
+<circle cx="629.4" cy="197.2" r="2.3" fill="#cfe3df" opacity="0.14"/>
+<circle cx="186.9" cy="553.9" r="3.0" fill="#cfe3df" opacity="0.15"/>
+<circle cx="223.7" cy="36.7" r="1.4" fill="#cfe3df" opacity="0.18"/>
+<circle cx="333.5" cy="366.6" r="1.7" fill="#cfe3df" opacity="0.13"/>
+<circle cx="355.7" cy="223.3" r="1.7" fill="#cfe3df" opacity="0.29"/>
+<circle cx="375.8" cy="9.7" r="2.9" fill="#cfe3df" opacity="0.29"/>
+<circle cx="249.5" cy="627.0" r="1.2" fill="#cfe3df" opacity="0.28"/>
+<circle cx="108.1" cy="553.0" r="2.4" fill="#cfe3df" opacity="0.29"/>
+</svg>
