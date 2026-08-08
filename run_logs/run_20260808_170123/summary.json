@@ -1,0 +1,63 @@
+{
+  "status": "completed",
+  "error": null,
+  "run_name": "run_20260808_170123",
+  "started_at": "2026-08-08T17:01:23",
+  "finished_at": "2026-08-08T18:22:08",
+  "duration_seconds": 4844.8,
+  "args": {
+    "project_dir": ".",
+    "n_calls": 60,
+    "n_initial_points": 15,
+    "runs": 3,
+    "interactions": 4,
+    "port": 4173,
+    "full_space": false,
+    "plugin_import": "import vue from '@vitejs/plugin-vue'; import tailwindcss from '@tailwindcss/vite'",
+    "plugin_use": "vue(), tailwindcss()",
+    "vitals_script": "measure-vitals.js",
+    "run_logs_dir": "run_logs",
+    "run_name": null,
+    "log_file": "trials.jsonl"
+  },
+  "search_space": [
+    "target",
+    "minify",
+    "cssMinify",
+    "assetsInlineLimit",
+    "cssTransformer",
+    "jsonStringify",
+    "preserveSymlinks"
+  ],
+  "trials_total": 60,
+  "trials_scored": 60,
+  "trials_failed": 0,
+  "best": {
+    "params": {
+      "target": "esnext",
+      "minify": "terser",
+      "cssMinify": "lightningcss",
+      "assetsInlineLimit": 3188,
+      "cssTransformer": "lightningcss",
+      "jsonStringify": "auto",
+      "preserveSymlinks": true
+    },
+    "score": 2.5759845574107914,
+    "metrics": {
+      "lcp": 8632.851966666665,
+      "inp": 83.11766666666666,
+      "cls": 0.01446816192737558,
+      "page_weight": 18161675,
+      "tbt": 122.49299999999994,
+      "inp_measured_runs": 3,
+      "bundle_bytes": 18751990,
+      "build_time": 3.592949867248535
+    }
+  },
+  "verification_build": {
+    "returncode": 0,
+    "ok": true,
+    "stderr_tail": "\u001b[33mWarning: Invalid output options (1 issue found)\n- For the \"minify.compress\". Invalid type: Expected (boolean | Object) but received Object. \u001b[0m\n\u001b[33m[PLUGIN_TIMINGS] \u001b[0mYour build spent significant time in plugins. Here is a breakdown:\n  - vite:terser (57%)\n  - vite:asset (23%)\nSee https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.\n\n"
+  },
+  "trial_log": "trials.jsonl"
+}

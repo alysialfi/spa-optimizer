@@ -1,0 +1,202 @@
+Run logs -> /home/lurifos/Personal/spa-optimizer/run_logs/run_20260808_170123
+Verifying required optimization modules (esbuild, terser, lightningcss, postcss)...
+Modules verified and ready.
+
+Starting Bayesian Optimization over Vite build config...
+Trial 1/60 -> {'target': 'es2022', 'minify': 'oxc', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(2445), 'cssTransformer': 'postcss', 'jsonStringify': True, 'preserveSymlinks': True}
+  LCP=46939ms INP=185ms CLS=0.005 weight=17739KB build=0.6s -> score=8.071
+
+Trial 2/60 -> {'target': 'baseline-widely-available', 'minify': 'oxc', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(231), 'cssTransformer': 'lightningcss', 'jsonStringify': 'auto', 'preserveSymlinks': True}
+  LCP=27956ms INP=194ms CLS=0.014 weight=17738KB build=0.6s -> score=5.445
+
+Trial 3/60 -> {'target': 'es2022', 'minify': 'terser', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(29), 'cssTransformer': 'postcss', 'jsonStringify': False, 'preserveSymlinks': True}
+  LCP=27905ms INP=137ms CLS=0.010 weight=17735KB build=3.5s -> score=5.345
+
+Trial 4/60 -> {'target': 'esnext', 'minify': 'terser', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(371), 'cssTransformer': 'lightningcss', 'jsonStringify': False, 'preserveSymlinks': False}
+  LCP=27927ms INP=132ms CLS=0.014 weight=17735KB build=3.4s -> score=5.350
+
+Trial 5/60 -> {'target': 'baseline-widely-available', 'minify': 'terser', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(1845), 'cssTransformer': 'postcss', 'jsonStringify': 'auto', 'preserveSymlinks': False}
+  LCP=8522ms INP=129ms CLS=0.014 weight=17735KB build=3.5s -> score=2.630
+
+Trial 6/60 -> {'target': 'baseline-widely-available', 'minify': 'oxc', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(987), 'cssTransformer': 'lightningcss', 'jsonStringify': False, 'preserveSymlinks': False}
+  LCP=28039ms INP=140ms CLS=0.014 weight=17738KB build=0.6s -> score=5.376
+
+Trial 7/60 -> {'target': 'esnext', 'minify': 'oxc', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(3094), 'cssTransformer': 'postcss', 'jsonStringify': True, 'preserveSymlinks': False}
+  LCP=8703ms INP=244ms CLS=0.014 weight=17739KB build=0.5s -> score=2.825
+
+Trial 8/60 -> {'target': 'esnext', 'minify': 'terser', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(1619), 'cssTransformer': 'lightningcss', 'jsonStringify': 'auto', 'preserveSymlinks': True}
+  LCP=8638ms INP=199ms CLS=0.014 weight=17735KB build=3.5s -> score=2.751
+
+Trial 9/60 -> {'target': 'es2020', 'minify': 'terser', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(3459), 'cssTransformer': 'lightningcss', 'jsonStringify': False, 'preserveSymlinks': False}
+  LCP=8779ms INP=92ms CLS=0.014 weight=17736KB build=3.5s -> score=2.610
+
+Trial 10/60 -> {'target': 'es2022', 'minify': 'terser', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(1214), 'cssTransformer': 'postcss', 'jsonStringify': True, 'preserveSymlinks': True}
+  LCP=8697ms INP=193ms CLS=0.014 weight=17735KB build=3.5s -> score=2.749
+
+Trial 11/60 -> {'target': 'baseline-widely-available', 'minify': 'oxc', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(814), 'cssTransformer': 'lightningcss', 'jsonStringify': 'auto', 'preserveSymlinks': False}
+  LCP=8676ms INP=188ms CLS=0.014 weight=17738KB build=0.6s -> score=2.738
+
+Trial 12/60 -> {'target': 'es2022', 'minify': 'terser', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(3482), 'cssTransformer': 'postcss', 'jsonStringify': True, 'preserveSymlinks': True}
+  LCP=8713ms INP=182ms CLS=0.014 weight=17736KB build=3.5s -> score=2.736
+
+Trial 13/60 -> {'target': 'es2020', 'minify': 'terser', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(1125), 'cssTransformer': 'lightningcss', 'jsonStringify': False, 'preserveSymlinks': False}
+  LCP=27899ms INP=136ms CLS=0.014 weight=17735KB build=3.5s -> score=5.352
+
+Trial 14/60 -> {'target': 'es2022', 'minify': 'terser', 'cssMinify': 'lightningcss', 'assetsInlineLimit': np.int64(1049), 'cssTransformer': 'postcss', 'jsonStringify': 'auto', 'preserveSymlinks': True}
+  LCP=27845ms INP=126ms CLS=0.010 weight=17735KB build=3.5s -> score=5.320
+
+Trial 15/60 -> {'target': 'baseline-widely-available', 'minify': 'oxc', 'cssMinify': 'esbuild', 'assetsInlineLimit': np.int64(1947), 'cssTransformer': 'lightningcss', 'jsonStringify': 'auto', 'preserveSymlinks': True}
+  LCP=8735ms INP=143ms CLS=0.014 weight=17738KB build=0.6s -> score=2.678
+
+Trial 16/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1293), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8672ms INP=138ms CLS=0.014 weight=17738KB build=0.5s -> score=2.661
+
+Trial 17/60 -> {'target': np.str_('es2022'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(3963), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.True_}
+  LCP=8653ms INP=181ms CLS=0.014 weight=17736KB build=3.5s -> score=2.726
+
+Trial 18/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(3297), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8698ms INP=190ms CLS=0.014 weight=17739KB build=0.6s -> score=2.744
+
+Trial 19/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(4096), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.False_, 'preserveSymlinks': np.False_}
+  LCP=27942ms INP=152ms CLS=0.014 weight=17736KB build=3.5s -> score=5.383
+
+Trial 20/60 -> {'target': np.str_('es2020'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(4096), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.False_, 'preserveSymlinks': np.False_}
+  LCP=8769ms INP=89ms CLS=0.014 weight=17737KB build=3.4s -> score=2.603
+
+Trial 21/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(3825), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8654ms INP=137ms CLS=0.014 weight=17736KB build=3.5s -> score=2.660
+
+Trial 22/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(2776), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8685ms INP=138ms CLS=0.014 weight=17736KB build=3.5s -> score=2.666
+
+Trial 23/60 -> {'target': np.str_('es2020'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(3711), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8780ms INP=236ms CLS=0.014 weight=17740KB build=0.6s -> score=2.823
+
+Trial 24/60 -> {'target': np.str_('es2020'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2549), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8661ms INP=148ms CLS=0.014 weight=17736KB build=3.6s -> score=2.677
+
+Trial 25/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2735), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8630ms INP=188ms CLS=0.014 weight=17736KB build=3.5s -> score=2.733
+
+Trial 26/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(23), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8606ms INP=97ms CLS=0.014 weight=17735KB build=3.6s -> score=2.593
+
+Trial 27/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(0), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=27916ms INP=188ms CLS=0.010 weight=17735KB build=3.5s -> score=5.423
+
+Trial 28/60 -> {'target': np.str_('es2020'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(0), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8677ms INP=232ms CLS=0.014 weight=17735KB build=3.4s -> score=2.805
+
+Trial 29/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1111), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8651ms INP=139ms CLS=0.014 weight=17735KB build=3.5s -> score=2.662
+
+Trial 30/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(4096), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8716ms INP=99ms CLS=0.014 weight=17736KB build=3.4s -> score=2.611
+
+Trial 31/60 -> {'target': np.str_('es2022'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(2948), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=27860ms INP=90ms CLS=0.010 weight=17736KB build=3.5s -> score=5.269
+
+Trial 32/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(0), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=8676ms INP=138ms CLS=0.014 weight=17738KB build=0.5s -> score=2.662
+
+Trial 33/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2370), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.True_}
+  LCP=27886ms INP=191ms CLS=0.010 weight=17736KB build=3.5s -> score=5.424
+
+Trial 34/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(36), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=27943ms INP=140ms CLS=0.010 weight=17738KB build=0.5s -> score=5.352
+
+Trial 35/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(1124), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=8699ms INP=178ms CLS=0.014 weight=17738KB build=0.6s -> score=2.726
+
+Trial 36/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(2048), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8640ms INP=147ms CLS=0.014 weight=17738KB build=0.6s -> score=2.671
+
+Trial 37/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(2557), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=27922ms INP=133ms CLS=0.014 weight=17736KB build=3.6s -> score=5.351
+
+Trial 38/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(1469), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8592ms INP=102ms CLS=0.014 weight=17735KB build=3.5s -> score=2.599
+
+Trial 39/60 -> {'target': np.str_('es2020'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(4096), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.False_, 'preserveSymlinks': np.False_}
+  LCP=8704ms INP=211ms CLS=0.014 weight=17736KB build=3.5s -> score=2.778
+
+Trial 40/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2212), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=8716ms INP=137ms CLS=0.014 weight=17739KB build=0.6s -> score=2.666
+
+Trial 41/60 -> {'target': np.str_('es2020'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1097), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=8673ms INP=129ms CLS=0.014 weight=17738KB build=0.5s -> score=2.648
+
+Trial 42/60 -> {'target': np.str_('es2022'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(1260), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.True_}
+  LCP=8648ms INP=132ms CLS=0.014 weight=17735KB build=3.4s -> score=2.651
+
+Trial 43/60 -> {'target': np.str_('es2022'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(2454), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.True_}
+  LCP=8616ms INP=135ms CLS=0.014 weight=17736KB build=3.5s -> score=2.652
+
+Trial 44/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(3188), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8633ms INP=83ms CLS=0.014 weight=17736KB build=3.6s -> score=2.576
+
+Trial 45/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1593), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8743ms INP=237ms CLS=0.014 weight=17738KB build=0.6s -> score=2.820
+
+Trial 46/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(4096), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8703ms INP=89ms CLS=0.014 weight=17736KB build=3.5s -> score=2.594
+
+Trial 47/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(379), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=8723ms INP=130ms CLS=0.014 weight=17738KB build=0.6s -> score=2.657
+
+Trial 48/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(3377), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=9116ms INP=132ms CLS=0.014 weight=17736KB build=3.4s -> score=2.717
+
+Trial 49/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2703), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=27881ms INP=132ms CLS=0.010 weight=17736KB build=3.4s -> score=5.335
+
+Trial 50/60 -> {'target': np.str_('es2022'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2387), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.True_}
+  LCP=8642ms INP=184ms CLS=0.014 weight=17736KB build=3.6s -> score=2.728
+
+Trial 51/60 -> {'target': np.str_('es2020'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1584), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=27951ms INP=127ms CLS=0.014 weight=17738KB build=0.6s -> score=5.344
+
+Trial 52/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(1073), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=27925ms INP=185ms CLS=0.010 weight=17738KB build=0.6s -> score=5.417
+
+Trial 53/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(546), 'cssTransformer': np.str_('postcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8946ms INP=188ms CLS=0.014 weight=17735KB build=3.6s -> score=2.777
+
+Trial 54/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2848), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.False_}
+  LCP=28109ms INP=237ms CLS=0.010 weight=17739KB build=0.6s -> score=5.521
+
+Trial 55/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(2586), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8701ms INP=99ms CLS=0.014 weight=17739KB build=0.6s -> score=2.607
+
+Trial 56/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('esbuild'), 'assetsInlineLimit': np.int64(3310), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=8710ms INP=144ms CLS=0.014 weight=17736KB build=3.6s -> score=2.679
+
+Trial 57/60 -> {'target': np.str_('es2022'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(3168), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.True_, 'preserveSymlinks': np.True_}
+  LCP=8701ms INP=238ms CLS=0.014 weight=17736KB build=3.4s -> score=2.817
+
+Trial 58/60 -> {'target': np.str_('esnext'), 'minify': np.str_('terser'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1123), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.True_}
+  LCP=8662ms INP=139ms CLS=0.014 weight=17735KB build=3.6s -> score=2.664
+
+Trial 59/60 -> {'target': np.str_('baseline-widely-available'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(2925), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=47163ms INP=242ms CLS=0.010 weight=17739KB build=0.6s -> score=8.196
+
+Trial 60/60 -> {'target': np.str_('esnext'), 'minify': np.str_('oxc'), 'cssMinify': np.str_('lightningcss'), 'assetsInlineLimit': np.int64(1389), 'cssTransformer': np.str_('lightningcss'), 'jsonStringify': np.str_('auto'), 'preserveSymlinks': np.False_}
+  LCP=28037ms INP=180ms CLS=0.014 weight=17738KB build=0.6s -> score=5.435
+
+
+--- Optimization Complete ---
+Best Vite configuration found:
+  target: esnext
+  minify: terser
+  cssMinify: lightningcss
+  assetsInlineLimit: 3188
+  cssTransformer: lightningcss
+  jsonStringify: auto
+  preserveSymlinks: True
+Best score: 2.576
+
+Best config applied to vite.config.js (backup saved to vite.config.best.js)
+Re-running build to verify the winning config builds cleanly...
+Verified: winning config builds successfully.
+
+Run summary written to /home/lurifos/Personal/spa-optimizer/run_logs/run_20260808_170123/summary.json

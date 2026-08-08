@@ -1,0 +1,38 @@
+{
+  "status": "failed",
+  "error": "ValueError: Expected `n_calls` >= 10, got 3",
+  "run_name": "smoke",
+  "started_at": "2026-08-08T16:15:20",
+  "finished_at": "2026-08-08T16:15:41",
+  "duration_seconds": 21.1,
+  "args": {
+    "project_dir": ".",
+    "n_calls": 3,
+    "n_initial_points": 10,
+    "runs": 1,
+    "interactions": 4,
+    "port": 4173,
+    "full_space": false,
+    "plugin_import": "import vue from '@vitejs/plugin-vue'; import tailwindcss from '@tailwindcss/vite'",
+    "plugin_use": "vue(), tailwindcss()",
+    "vitals_script": "measure-vitals.js",
+    "run_logs_dir": "run_logs",
+    "run_name": "smoke",
+    "log_file": "trials.jsonl"
+  },
+  "search_space": [
+    "target",
+    "minify",
+    "cssMinify",
+    "assetsInlineLimit",
+    "cssTransformer",
+    "jsonStringify",
+    "preserveSymlinks"
+  ],
+  "trials_total": 0,
+  "trials_scored": 0,
+  "trials_failed": 0,
+  "best": null,
+  "verification_build": null,
+  "trial_log": "trials.jsonl"
+}
