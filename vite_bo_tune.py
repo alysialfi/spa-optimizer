@@ -259,6 +259,11 @@ def measure_vitals(url: str, project_dir: Path, script_path: Path, interactions:
         os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
         proc.communicate() # Clean up the pipes
         raise TrialFailed("measure-vitals.js timed out and was forcefully terminated.")
+    except KeyboardInterrupt:
+        # ctrl+c must take the audit group down too, or Chrome keeps holding the port
+        os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+        proc.communicate()
+        raise
         
     if proc.returncode != 0:
         raise TrialFailed(f"measure-vitals.js failed: {stderr.strip()[:500]}")
