@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer';
-import lighthouse from 'lighthouse';
+import { startFlow } from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 
 async function runAudit() {
@@ -9,50 +9,60 @@ async function runAudit() {
 
     // 2. Launch Chrome via chrome-launcher (optimized for Lighthouse)
     const chrome = await chromeLauncher.launch({
-        chromeFlags: ['--headless']
+        chromeFlags: ['--headless', '--no-sandbox']
+    });
+    process.on('SIGTERM', async () => {
+        console.log('SIGTERM in, shutting down Chrome...');
+        if (chrome) await chrome.kill();
+        process.exit(1);
     });
 
-    const options = {
-        logLevel: 'silent',
-        output: 'json',
-        onlyCategories: ['performance'],
-        port: chrome.port,
-    };
-
     try {
-        // 3. Connect Puppeteer to the launched Chrome instance to simulate interactions
+        // 3. Connect Puppeteer to the SAME Chrome instance Lighthouse will use
         const browser = await puppeteer.connect({
             browserURL: `http://localhost:${chrome.port}`
         });
         const page = await browser.newPage();
-        
-        // We load the page via Puppeteer first to perform our simulated interactions
-        await page.goto(url, { waitUntil: 'networkidle2' });
 
-        // Simulate user interactions to generate an INP score
+        // 4. Start a Lighthouse User Flow bound to this exact Puppeteer page.
+        //    This is what makes Lighthouse "see" the same session Puppeteer interacts with,
+        //    instead of spinning up its own disconnected navigation.
+        const flow = await startFlow(page, {
+            config: {
+                extends: 'lighthouse:default',
+                settings: { onlyCategories: ['performance'] },
+            },
+        });
+
+        // 5. Navigate step — captures LCP, CLS, page weight, etc. (load-time metrics)
+        await flow.navigate(url, { stepName: 'Initial navigation' });
+
+        // 6. Timespan step — captures REAL interaction metrics (including INP)
+        //    because the clicks now happen INSIDE the traced window Lighthouse is watching.
+        await flow.startTimespan({ stepName: 'Simulated user interactions' });
         for (let i = 0; i < interactions; i++) {
-            // Clicking near the center of the screen, or you can target a specific Vue button like 'button.add-to-cart'
             await page.mouse.click(200, 200 + (i * 20));
             await new Promise(r => setTimeout(r, 200));
         }
+        await flow.endTimespan();
 
-        // 4. Run the Lighthouse audit on the warmed-up, interacted page
-        const runnerResult = await lighthouse(url, options);
-        
-        // 5. Extract the specific metrics required by your Python objective function
-        const audits = runnerResult.lhr.audits;
-        
-        const lcp = audits['largest-contentful-paint']?.numericValue || 0;
-        const cls = audits['cumulative-layout-shift']?.numericValue || 0;
-        const pageWeightBytes = audits['total-byte-weight']?.numericValue || 0;
-        
-        // Lighthouse natively surfaces INP in newer versions under this key. 
-        // If it's missing (due to a lack of meaningful main-thread blocking during our clicks), we fallback to Total Blocking Time.
-        const inp = audits['interaction-to-next-paint']?.numericValue 
-                 || audits['total-blocking-time']?.numericValue 
+        // 7. Compile the flow result — contains one LHR per step
+        const flowResult = await flow.createFlowResult();
+        const navigationLhr = flowResult.steps[0].lhr;   // 'Initial navigation'
+        const timespanLhr = flowResult.steps[1].lhr;     // 'Simulated user interactions'
+
+        // 8. Extract metrics from the correct step for each metric type.
+        //    LCP / CLS / page weight are load-time metrics -> navigation step.
+        //    INP is an interaction metric -> timespan step, where the clicks actually happened.
+        const lcp = navigationLhr.audits['largest-contentful-paint']?.numericValue || 0;
+        const cls = navigationLhr.audits['cumulative-layout-shift']?.numericValue || 0;
+        const pageWeightBytes = navigationLhr.audits['total-byte-weight']?.numericValue || 0;
+
+        const inp = timespanLhr.audits['interaction-to-next-paint']?.numericValue
+                 || timespanLhr.audits['total-blocking-time']?.numericValue
                  || 0;
 
-        // 6. Format the output exactly as the Python script expects
+        // 9. Format the output exactly as the Python script expects
         const result = {
             lcp: lcp,
             inp: inp,
@@ -66,9 +76,10 @@ async function runAudit() {
         await browser.disconnect();
     } catch (error) {
         console.error('Audit execution failed:', error);
+        if (chrome) await chrome.kill(); // Ensure Chrome is killed before exiting
         process.exit(1);
     } finally {
-        await chrome.kill();
+        if (chrome) await chrome.kill();
     }
 }
 
