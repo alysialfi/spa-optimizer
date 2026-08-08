@@ -43,6 +43,8 @@ from statistics import mean
 import json
 import numpy as np
 
+from tqdm import tqdm
+
 from skopt import gp_minimize
 from skopt.space import Integer, Categorical
 from skopt.utils import use_named_args
@@ -87,12 +89,18 @@ class Tee:
 
     def write(self, data):
         self.stream.write(data)
-        self.file.write(data)
+        # progress bar redraws start with a carriage return, so they stay out of the log file
+        if not data.startswith('\r'):
+            self.file.write(data)
         return len(data)
 
     def flush(self):
         self.stream.flush()
         self.file.flush()
+
+    def isatty(self):
+        # tqdm reads this to switch the bar off when output is redirected to a file
+        return self.stream.isatty()
 
     def close(self):
         self.file.close()
@@ -398,21 +406,21 @@ def main():
 
     @use_named_args(space)
     def objective(**params):
-        print(f"Trial {len(records) + 1}/{args.n_calls} -> {params}")
+        tqdm.write(f"Trial {len(records) + 1}/{args.n_calls} -> {params}")
         config_text = render_config(params, args.plugin_import, args.plugin_use)
         (project_dir / 'vite.config.js').write_text(config_text)
 
         try:
             metrics = build_and_audit(project_dir, vitals_script, args.runs, args.port, args.interactions)
             s = score(metrics)
-            print(
+            tqdm.write(
                 f"  LCP={metrics['lcp']:.0f}ms INP={metrics['inp']:.0f}ms "
                 f"CLS={metrics['cls']:.3f} weight={metrics['page_weight']/1024:.0f}KB "
                 f"build={metrics['build_time']:.1f}s -> score={s:.3f}\n"
             )
             record = {'params': params, 'metrics': metrics, 'score': s}
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, TrialFailed, KeyError) as e:
-            print(f"  Trial failed: {e}\n")
+            tqdm.write(f"  Trial failed: {e}\n")
             record = {'params': params, 'error': str(e)}
 
         records.append(record)
@@ -420,24 +428,31 @@ def main():
             f.write(json.dumps(record, cls=NumpyEncoder) + '\n')
         # summary stays current after every trial so an interrupted run is still readable
         snapshot('running')
+        scored = [r['score'] for r in records if 'score' in r]
+        if scored:
+            bar.set_postfix(best=f"{min(scored):.3f}", refresh=False)
+        bar.update(1)
         return record.get('score', 10.0)  # finite penalty, not 1e5, keeps the GP surrogate well scaled
 
     print("Starting Bayesian Optimization over Vite build config...")
-    try:
-        result = gp_minimize(
-            func=objective,
-            dimensions=space,
-            acq_func='EI',
-            n_calls=args.n_calls,
-            n_initial_points=args.n_initial_points,
-            random_state=42,
-        )
-    except KeyboardInterrupt:
-        print(f"\nInterrupted. Partial results are in {snapshot('interrupted')}")
-        raise
-    except Exception as e:
-        snapshot('failed', error=f"{type(e).__name__}: {e}")
-        raise
+    # disable=None drops the bar when stdout is not a terminal, which keeps nohup logs readable
+    with tqdm(total=args.n_calls, desc='trials', unit='trial', file=sys.stdout,
+              disable=None, dynamic_ncols=True) as bar:
+        try:
+            result = gp_minimize(
+                func=objective,
+                dimensions=space,
+                acq_func='EI',
+                n_calls=args.n_calls,
+                n_initial_points=args.n_initial_points,
+                random_state=42,
+            )
+        except KeyboardInterrupt:
+            tqdm.write(f"\nInterrupted. Partial results are in {snapshot('interrupted')}")
+            raise
+        except Exception as e:
+            snapshot('failed', error=f"{type(e).__name__}: {e}")
+            raise
 
     best_params = {dim.name: result.x[i] for i, dim in enumerate(space)}
     best_metrics = min(
