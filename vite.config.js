@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   resolve: {
-    preserveSymlinks: false,
+    preserveSymlinks: true,
   },
   css: {
     transformer: 'lightningcss',
@@ -14,12 +14,12 @@ export default defineConfig({
     stringify: 'auto',
   },
   build: {
-    target: 'es2022',
-    minify: 'oxc',
-    cssMinify: 'esbuild',
+    target: 'esnext',
+    minify: 'terser',
+    cssMinify: 'lightningcss',
     // Hardcoded to true; disabling this breaks LCP heavily
     cssCodeSplit: true, 
-    assetsInlineLimit: 0,
+    assetsInlineLimit: 3188,
     modulePreload: { polyfill: true },
     chunkImportMap: false,
     chunkSizeWarningLimit: 1000,

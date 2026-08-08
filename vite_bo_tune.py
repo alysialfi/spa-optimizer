@@ -20,6 +20,12 @@ Requirements:
 
 Usage:
     python vite_bo_tune.py --project-dir . --n-calls 40 --runs 3
+
+Every run writes to its own directory under run_logs/:
+    trials.jsonl        one JSON line per trial (params, metrics, score or error)
+    summary.json        run status, settings, trial counts, best result, verification build
+    console.log         full terminal output of the run
+    vite.config.best.js the winning config as applied
 """
 
 import argparse
@@ -27,9 +33,11 @@ import json
 import os
 import signal
 import subprocess
+import sys
 import time
 import urllib.request
 import urllib.error
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 import json
@@ -69,6 +77,40 @@ class NumpyEncoder(json.JSONEncoder):
         if hasattr(obj, 'item'):
             return obj.item() # Converts numpy types to native python types
         return super().default(obj)
+
+
+class Tee:
+    # mirrors terminal output into the run log so a finished run is fully readable later
+    def __init__(self, stream, path):
+        self.stream = stream
+        self.file = open(path, 'a', buffering=1)
+
+    def write(self, data):
+        self.stream.write(data)
+        self.file.write(data)
+        return len(data)
+
+    def flush(self):
+        self.stream.flush()
+        self.file.flush()
+
+    def close(self):
+        self.file.close()
+
+
+def make_run_dir(project_dir: Path, logs_dir: str, run_name) -> Path:
+    base = Path(logs_dir)
+    if not base.is_absolute():
+        base = project_dir / base
+    run_dir = base / (run_name or datetime.now().strftime('run_%Y%m%d_%H%M%S'))
+    run_dir.mkdir(parents=True, exist_ok=True)
+    return run_dir
+
+
+def write_summary(run_dir: Path, payload: dict) -> Path:
+    path = run_dir / 'summary.json'
+    path.write_text(json.dumps(payload, indent=2, cls=NumpyEncoder) + '\n')
+    return path
 
 def ensure_dependencies(project_dir: Path):
     print("Verifying required optimization modules (esbuild, terser, lightningcss, postcss)...")
@@ -227,11 +269,13 @@ def audit_once(project_dir: Path, vitals_script: Path, port: int, interactions: 
     try:
         wait_for_server(url)
         result = measure_vitals(url, project_dir, vitals_script, interactions)
-        if result.get('lcp') is None:
-            raise TrialFailed("LCP not captured (page may have no qualifying content element)")
-        if result.get('inp') is None:
-            # No interaction registered a paint cost; treat as best-case (0),
-            # not a failure — some pages are legitimately near-instant.
+        # a missing scored metric is a failed measurement, never a zero, because zero wins the search
+        for key in ('lcp', 'cls', 'pageWeightBytes'):
+            if result.get(key) is None:
+                raise TrialFailed(f"{key} not captured by Lighthouse, treating the trial as failed")
+        result['inpMeasured'] = result.get('inp') is not None
+        if not result['inpMeasured']:
+            # no interaction registered a paint cost, so INP contributes nothing to this sample
             result['inp'] = 0.0
         return result
     finally:
@@ -253,11 +297,15 @@ def build_and_audit(project_dir: Path, vitals_script: Path, runs: int, port: int
     samples = [audit_once(project_dir, vitals_script, port, interactions) for _ in range(runs)]
     bundle_bytes = dist_size_bytes(project_dir)  # disk-size diagnostic, not scored directly
 
+    tbt_samples = [s['tbt'] for s in samples if s.get('tbt') is not None]
+
     return {
         'lcp': mean(s['lcp'] for s in samples),
         'inp': mean(s['inp'] for s in samples),
         'cls': mean(s['cls'] for s in samples),
         'page_weight': mean(s['pageWeightBytes'] for s in samples),
+        'tbt': mean(tbt_samples) if tbt_samples else None,
+        'inp_measured_runs': sum(1 for s in samples if s['inpMeasured']),
         'bundle_bytes': bundle_bytes,
         'build_time': build_time,
     }
@@ -301,7 +349,9 @@ def main():
     ap.add_argument('--plugin-import', default="import vue from '@vitejs/plugin-vue';")
     ap.add_argument('--plugin-use', default='vue()')
     ap.add_argument('--vitals-script', default='measure-vitals.js')
-    ap.add_argument('--log-file', default='bo_trials.jsonl')
+    ap.add_argument('--run-logs-dir', default='run_logs', help='Parent directory that holds one subdirectory per run')
+    ap.add_argument('--run-name', default=None, help='Name of this run directory (default: timestamp)')
+    ap.add_argument('--log-file', default='trials.jsonl', help='Trial log filename inside the run directory')
     args = ap.parse_args()
 
     project_dir = Path(args.project_dir).resolve()
@@ -310,15 +360,45 @@ def main():
         raise SystemExit(f"measure-vitals.js not found at {vitals_script} (pass --vitals-script)")
 
     space = CORE_SPACE + (EXTRA_SPACE if args.full_space else [])
-    log_path = project_dir / args.log_file
+    run_dir = make_run_dir(project_dir, args.run_logs_dir, args.run_name)
+    log_path = run_dir / args.log_file
     log_path.write_text('')  # reset log
+
+    sys.stdout = Tee(sys.stdout, run_dir / 'console.log')
+    started_at = datetime.now()
+    started_clock = time.time()
+    records = []
+    print(f"Run logs -> {run_dir}")
 
     # AUTOMATION TRIGGER: Ensure modules exist before starting the loop
     ensure_dependencies(project_dir)
 
+    def snapshot(status: str, best=None, verification=None, error=None) -> Path:
+        scored = [r for r in records if 'score' in r]
+        if best is None and scored:
+            # an interrupted run still reports the best trial it managed to measure
+            top = min(scored, key=lambda r: r['score'])
+            best = {'params': top['params'], 'score': top['score'], 'metrics': top['metrics']}
+        return write_summary(run_dir, {
+            'status': status,
+            'error': error,
+            'run_name': run_dir.name,
+            'started_at': started_at.isoformat(timespec='seconds'),
+            'finished_at': datetime.now().isoformat(timespec='seconds'),
+            'duration_seconds': round(time.time() - started_clock, 1),
+            'args': vars(args),
+            'search_space': [dim.name for dim in space],
+            'trials_total': len(records),
+            'trials_scored': len(scored),
+            'trials_failed': len(records) - len(scored),
+            'best': best,
+            'verification_build': verification,
+            'trial_log': log_path.name,
+        })
+
     @use_named_args(space)
     def objective(**params):
-        print(f"Trial -> {params}")
+        print(f"Trial {len(records) + 1}/{args.n_calls} -> {params}")
         config_text = render_config(params, args.plugin_import, args.plugin_use)
         (project_dir / 'vite.config.js').write_text(config_text)
 
@@ -330,26 +410,43 @@ def main():
                 f"CLS={metrics['cls']:.3f} weight={metrics['page_weight']/1024:.0f}KB "
                 f"build={metrics['build_time']:.1f}s -> score={s:.3f}\n"
             )
-            with open(log_path, 'a') as f:
-                f.write(json.dumps({'params': params, 'metrics': metrics, 'score': s}, cls=NumpyEncoder) + '\n')
-            return s
+            record = {'params': params, 'metrics': metrics, 'score': s}
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, TrialFailed, KeyError) as e:
             print(f"  Trial failed: {e}\n")
-            with open(log_path, 'a') as f:
-                f.write(json.dumps({'params': params, 'error': str(e)}, cls=NumpyEncoder) + '\n')
-            return 10.0  # finite penalty, not 1e5 — keeps the GP surrogate well-scaled
+            record = {'params': params, 'error': str(e)}
+
+        records.append(record)
+        with open(log_path, 'a') as f:
+            f.write(json.dumps(record, cls=NumpyEncoder) + '\n')
+        # summary stays current after every trial so an interrupted run is still readable
+        snapshot('running')
+        return record.get('score', 10.0)  # finite penalty, not 1e5, keeps the GP surrogate well scaled
 
     print("Starting Bayesian Optimization over Vite build config...")
-    result = gp_minimize(
-        func=objective,
-        dimensions=space,
-        acq_func='EI',
-        n_calls=args.n_calls,
-        n_initial_points=args.n_initial_points,
-        random_state=42,
-    )
+    try:
+        result = gp_minimize(
+            func=objective,
+            dimensions=space,
+            acq_func='EI',
+            n_calls=args.n_calls,
+            n_initial_points=args.n_initial_points,
+            random_state=42,
+        )
+    except KeyboardInterrupt:
+        print(f"\nInterrupted. Partial results are in {snapshot('interrupted')}")
+        raise
+    except Exception as e:
+        snapshot('failed', error=f"{type(e).__name__}: {e}")
+        raise
 
     best_params = {dim.name: result.x[i] for i, dim in enumerate(space)}
+    best_metrics = min(
+        (r for r in records if 'score' in r),
+        key=lambda r: r['score'],
+        default={},
+    ).get('metrics')
+    best = {'params': best_params, 'score': float(result.fun), 'metrics': best_metrics}
+
     print("\n--- Optimization Complete ---")
     print("Best Vite configuration found:")
     for k, v in best_params.items():
@@ -361,26 +458,34 @@ def main():
     (project_dir / 'vite.config.js').write_text(best_config_text)
     best_config_path = project_dir / 'vite.config.best.js'
     best_config_path.write_text(best_config_text)
+    (run_dir / 'vite.config.best.js').write_text(best_config_text)
     print(f"\nBest config applied to vite.config.js (backup saved to {best_config_path.name})")
 
     print("Re-running build to verify the winning config builds cleanly...")
-    result = subprocess.run(
+    verify = subprocess.run(
         ['npm', 'run', 'build'],
         cwd=project_dir,
         capture_output=True,
         text=True,
     )
-    if result.returncode != 0:
+    if verify.returncode != 0:
         print("\n--- Verification build FAILED ---")
-        print("stdout:\n", result.stdout[-3000:] if result.stdout else "(empty)")
-        print("stderr:\n", result.stderr[-3000:] if result.stderr else "(empty)")
+        print("stdout:\n", verify.stdout[-3000:] if verify.stdout else "(empty)")
+        print("stderr:\n", verify.stderr[-3000:] if verify.stderr else "(empty)")
         print(
-            "\nThe best config written to vite.config.js may still be valid — "
+            "\nThe best config written to vite.config.js may still be valid, "
             "check the output above for the root cause. "
-            "The full trial log is in bo_trials.jsonl."
+            f"The full trial log is in {log_path}."
         )
     else:
         print("Verified: winning config builds successfully.")
+
+    verification = {
+        'returncode': verify.returncode,
+        'ok': verify.returncode == 0,
+        'stderr_tail': verify.stderr[-3000:] if verify.stderr else '',
+    }
+    print(f"\nRun summary written to {snapshot('completed', best=best, verification=verification)}")
 
 
 if __name__ == '__main__':

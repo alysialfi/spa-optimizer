@@ -2,6 +2,48 @@ import puppeteer from 'puppeteer';
 import { startFlow } from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 
+// outlasts the 0.4s TransitionGroup in GalleryGrid and the 0.5s GSAP tweens, a click landing mid transition
+const SETTLE_MS = 700;
+
+// every target carries a real click listener, a click on inert markup never produces an INP sample
+const INTERACTION_SEQUENCE = [
+    { name: 'filter to Abstract', selector: 'nav button', index: 1 },
+    { name: 'filter to Landscape', selector: 'nav button', index: 2 },
+    { name: 'open artwork modal', selector: '.gallery-card', index: 0 },
+    { name: 'close artwork modal', selector: 'div.fixed.z-50 button', index: 1 },
+    { name: 'filter to Portrait', selector: 'nav button', index: 3 },
+    { name: 'filter to All', selector: 'nav button', index: 0 },
+];
+
+// clicks by live coordinates rather than a held handle, a Vue update detaches the node mid step
+async function clickTarget(page, target) {
+    let found = 0;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const handles = await page.$$(target.selector);
+        found = handles.length;
+        const element = handles[target.index];
+        if (!element) break;
+
+        try {
+            // center the element so the sticky nav cannot swallow the click
+            await element.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await new Promise(r => setTimeout(r, 150));
+            const box = await element.boundingBox();
+            if (!box) continue;
+            // real mouse input, a synthetic el.click() is untrusted and never counts toward INP
+            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+            await new Promise(r => setTimeout(r, SETTLE_MS));
+            return;
+        } catch (e) {
+            if (attempt === 2) throw e;
+        }
+    }
+    throw new Error(
+        `interaction target unusable: ${target.name} (${target.selector} [${target.index}]), ` +
+        `found ${found} match(es). The measured page changed, fix INTERACTION_SEQUENCE.`
+    );
+}
+
 async function runAudit() {
     // 1. Parse arguments passed by vite_bo_tune.py
     const url = process.argv[2] || 'http://localhost:4173';
@@ -12,7 +54,7 @@ async function runAudit() {
         chromeFlags: ['--headless', '--no-sandbox']
     });
     process.on('SIGTERM', async () => {
-        console.log('SIGTERM in, shutting down Chrome...');
+        console.error('SIGTERM in, shutting down Chrome...');
         if (chrome) await chrome.kill();
         process.exit(1);
     });
@@ -37,12 +79,13 @@ async function runAudit() {
         // 5. Navigate step — captures LCP, CLS, page weight, etc. (load-time metrics)
         await flow.navigate(url, { stepName: 'Initial navigation' });
 
-        // 6. Timespan step — captures REAL interaction metrics (including INP)
-        //    because the clicks now happen INSIDE the traced window Lighthouse is watching.
+        // let the hero entrance animations finish outside the traced window so they are not charged to INP
+        await new Promise(r => setTimeout(r, SETTLE_MS));
+
+        // 6. Timespan step captures interaction metrics because the clicks happen inside the traced window
         await flow.startTimespan({ stepName: 'Simulated user interactions' });
         for (let i = 0; i < interactions; i++) {
-            await page.mouse.click(200, 200 + (i * 20));
-            await new Promise(r => setTimeout(r, 200));
+            await clickTarget(page, INTERACTION_SEQUENCE[i % INTERACTION_SEQUENCE.length]);
         }
         await flow.endTimespan();
 
@@ -51,23 +94,27 @@ async function runAudit() {
         const navigationLhr = flowResult.steps[0].lhr;   // 'Initial navigation'
         const timespanLhr = flowResult.steps[1].lhr;     // 'Simulated user interactions'
 
-        // 8. Extract metrics from the correct step for each metric type.
-        //    LCP / CLS / page weight are load-time metrics -> navigation step.
-        //    INP is an interaction metric -> timespan step, where the clicks actually happened.
-        const lcp = navigationLhr.audits['largest-contentful-paint']?.numericValue || 0;
-        const cls = navigationLhr.audits['cumulative-layout-shift']?.numericValue || 0;
-        const pageWeightBytes = navigationLhr.audits['total-byte-weight']?.numericValue || 0;
+        // 8. null means the audit produced no value, never 0, because 0 is the best possible score
+        const numeric = (lhr, auditId) => {
+            const value = lhr.audits[auditId]?.numericValue;
+            return typeof value === 'number' && Number.isFinite(value) ? value : null;
+        };
 
-        const inp = timespanLhr.audits['interaction-to-next-paint']?.numericValue
-                 || timespanLhr.audits['total-blocking-time']?.numericValue
-                 || 0;
+        const lcp = numeric(navigationLhr, 'largest-contentful-paint');
+        const cls = numeric(navigationLhr, 'cumulative-layout-shift');
+        const pageWeightBytes = numeric(navigationLhr, 'total-byte-weight');
+
+        // TBT is reported beside INP as a diagnostic, it is a different metric so it never substitutes
+        const inp = numeric(timespanLhr, 'interaction-to-next-paint');
+        const tbt = numeric(timespanLhr, 'total-blocking-time');
 
         // 9. Format the output exactly as the Python script expects
         const result = {
             lcp: lcp,
             inp: inp,
             cls: cls,
-            pageWeightBytes: pageWeightBytes
+            pageWeightBytes: pageWeightBytes,
+            tbt: tbt
         };
 
         // Print ONLY the JSON to standard output so Python's splitlines()[-1] parses it cleanly
